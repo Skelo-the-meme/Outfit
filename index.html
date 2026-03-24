@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Closet Weather Stylist</title>
+  <style>
+    :root{
+      --bg:#07111f;--panel:rgba(15,23,42,.86);--panel-2:rgba(30,41,59,.9);--line:rgba(148,163,184,.14);
+      --txt:#e5e7eb;--muted:#94a3b8;--accent:#38bdf8;--accent2:#8b5cf6;--danger:#fda4af;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--txt);background:radial-gradient(circle at top,#172033 0%,#0b1120 45%,#060913 100%);min-width:320px}
+    img{display:block;max-width:100%} button,input,select{font:inherit}
+    .app{max-width:1320px;margin:0 auto;padding:18px;display:grid;gap:18px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.24);backdrop-filter:blur(14px)}
+    .hero{display:grid;grid-template-columns:1.5fr .95fr;gap:18px}.eyebrow{margin:0 0 10px;color:#93c5fd;text-transform:uppercase;letter-spacing:.12em;font-size:.76rem}
+    h1{margin:0 0 10px;font-size:clamp(1.9rem,4.4vw,3.2rem);line-height:1.06} h2{margin:0 0 6px;font-size:1.08rem} h3{margin:0 0 6px;font-size:1rem}
+    p{margin:0}.muted{color:var(--muted)} .hero-stats,.weather-grid,.suggestions,.wardrobe,.preview-grid{display:grid;gap:12px}
+    .hero-stats .card,.weather-grid .card{background:var(--panel-2);padding:14px;border-radius:18px}
+    .layout{display:grid;grid-template-columns:1.02fr 1fr;gap:18px}.stack{display:grid;gap:18px}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    label{display:grid;gap:8px;font-size:.95rem;color:#cbd5e1}
+    input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(148,163,184,.16);background:rgba(15,23,42,.92);color:#f8fafc}
+    input::placeholder{color:#64748b}
+    .btn,.chip,.icon-btn{border:none;border-radius:16px;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+    .btn:hover,.chip:hover,.icon-btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff;padding:13px 16px;font-weight:700}
+    .btn-secondary{background:rgba(30,41,59,.92);color:#e5e7eb;padding:12px 14px}
+    .icon-btn{width:34px;height:34px;background:rgba(30,41,59,.92);color:var(--danger)}
+    .chips,.tags,.actions{display:flex;gap:10px;flex-wrap:wrap}.chip{background:rgba(30,41,59,.92);color:#e2e8f0;padding:10px 14px}.chip.active{background:linear-gradient(135deg,#22d3ee,var(--accent2))}
+    .tags span{background:rgba(51,65,85,.9);border-radius:999px;padding:6px 10px;color:#cbd5e1;font-size:.78rem}
+    .dropzone{border:1.5px dashed rgba(125,211,252,.35);border-radius:20px;padding:24px;text-align:center;background:rgba(15,23,42,.6)}
+    .dropzone strong{display:block;margin-bottom:6px}.dropzone span{color:var(--muted);font-size:.92rem}
+    .preview-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:16px}.mini-card,.wardrobe-card,.suggestion-card{background:rgba(15,23,42,.88);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+    .mini-card img{height:120px;width:100%;object-fit:cover}.mini-card .body{padding:10px;font-size:.84rem;color:#cbd5e1}
+    .profile-photo{margin-top:16px;max-width:300px;border-radius:20px;overflow:hidden;border:1px solid var(--line)} .profile-photo img{aspect-ratio:3/4;object-fit:cover;width:100%}
+    .weather-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .suggestion-card{padding:15px;display:grid;gap:12px;cursor:pointer}.suggestion-card.active{border-color:rgba(56,189,248,.72);box-shadow:0 0 0 1px rgba(56,189,248,.4) inset}
+    .tryon{min-height:620px;display:grid;place-items:center}
+    .tryon-stage{width:min(100%,420px);aspect-ratio:3/4;position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(148,163,184,.18);background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(2,6,23,.96))}
+    .tryon-stage .person{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .overlay{position:absolute;left:50%;transform:translateX(-50%);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}
+    .overlay img{width:100%;height:100%;object-fit:cover}
+    .overlay.top{top:16%;width:47%;height:23%}.overlay.bottom{top:41%;width:47%;height:24%}.overlay.shoes{top:76%;width:40%;height:12%}.overlay.jacket{top:14%;width:56%;height:31%;opacity:.88}.overlay.dress{top:16%;width:52%;height:47%}.overlay.acc{top:7%;width:22%;height:10%;left:64%}
+    .wardrobe{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}.wardrobe-card img{height:220px;width:100%;object-fit:cover}.wardrobe-card .body{padding:14px;display:grid;gap:10px}
+    .card-actions{display:flex;justify-content:space-between;gap:10px;align-items:center}.fav{color:#fbbf24}.empty{padding:18px;border-radius:18px;background:rgba(15,23,42,.55);color:#cbd5e1}
+    .error{color:var(--danger)} .ok{color:#86efac}
+    .footer-note{font-size:.88rem;color:var(--muted)}
+    @media (max-width:960px){.hero,.layout{grid-template-columns:1fr}.weather-grid{grid-template-columns:1fr}.tryon{min-height:520px}}
+    @media (max-width:640px){.app{padding:12px}.panel{padding:14px;border-radius:20px}.form-grid{grid-template-columns:1fr}.wardrobe{grid-template-columns:repeat(2,minmax(0,1fr))}.wardrobe-card img{height:180px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel hero">
+      <div>
+        <p class="eyebrow">Closet Weather Stylist</p>
+        <h1>Deine echten Klamotten. Dein echtes Foto. Passende Outfits nach Wetter.</h1>
+        <p class="muted">Lade deine Kleidung hoch, speichere ein Ganzkörperfoto und lass dir aus deinem eigenen Kleiderschrank passende Looks für Alltag, Büro, Date, Party oder Urlaub vorschlagen.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="card"><strong id="totalItems">0 Teile</strong><span class="muted">im digitalen Kleiderschrank</span></div>
+        <div class="card"><strong id="favoriteItems">0 Favoriten</strong><span class="muted">schnell wiederfinden</span></div>
+        <div class="card"><strong>Echte Bilder</strong><span class="muted">Kleidung und Ganzkörperfoto werden lokal im Browser gespeichert</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Wofür brauchst du heute ein Outfit?</h2>
+          <p class="muted">Die Vorschläge passen sich an Anlass, Stil und Wetter an.</p>
+        </div>
+      </div>
+      <div class="chips" id="occasionChips"></div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>Profil & Ganzkörperfoto</h2>
+              <p class="muted">Das Foto dient für die virtuelle Vorschau mit deinen echten Kleidungsbildern.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>Name
+              <input id="profileName" placeholder="Dein Name" />
+            </label>
+            <label>Stadt für Wetter
+              <input id="profileCity" placeholder="Berlin" />
+            </label>
+            <label>Bevorzugter Stil
+              <select id="profileStyle"></select>
+            </label>
+            <label>Ganzkörperfoto hochladen
+              <input id="bodyPhotoInput" type="file" accept="image/*" />
+            </label>
+          </div>
+          <div class="actions" style="margin-top:16px">
+            <button class="btn btn-primary" id="saveProfileBtn">Profil speichern</button>
+          </div>
+          <div id="profilePhotoBox"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>Wetter</h2>
+              <p class="muted">Die App schlägt passende Kleidung aus deinem Kleiderschrank vor.</p>
+            </div>
+            <button class="btn btn-secondary" id="refreshWeatherBtn">Wetter laden</button>
+          </div>
+          <div id="weatherStatus" class="muted">Noch nicht geladen</div>
+          <div class="weather-grid" id="weatherGrid" style="margin-top:12px"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>Kleidungsstücke hochladen</h2>
+              <p class="muted">Fotografiere deine echten Sachen. Du kannst mehrere Bilder direkt nacheinander hinzufügen.</p>
+            </div>
+          </div>
+          <div class="dropzone">
+            <strong>Bilder deiner Kleidung auswählen</strong>
+            <span>Am besten jeweils ein Teil pro Bild. Die App ordnet diese Bilder deinem Kleiderschrank zu.</span>
+            <div class="actions" style="margin-top:14px">
+              <input id="clothingFiles" type="file" accept="image/*" multiple />
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:14px">
+            <label>Kategorie
+              <select id="itemCategory"></select>
+            </label>
+            <label>Farbe
+              <input id="itemColor" placeholder="z. B. schwarz, beige, blau" />
+            </label>
+            <label>Saison
+              <select id="itemSeason"></select>
+            </label>
+            <label>Wärmegrad
+              <select id="itemWarmth"></select>
+            </label>
+            <label>Anlass
+              <select id="itemOccasion"></select>
+            </label>
+            <label>Stil
+              <select id="itemStyle"></select>
+            </label>
+            <label style="grid-column:1/-1">Name / Beschreibung
+              <input id="itemName" placeholder="z. B. Schwarzer Hoodie, weiße Sneaker" />
+            </label>
+          </div>
+          <div class="actions" style="margin-top:16px">
+            <button class="btn btn-primary" id="addItemsBtn">Bilder zum Kleiderschrank hinzufügen</button>
+          </div>
+          <div id="uploadHint" class="footer-note" style="margin-top:10px">Die ausgewählten Bilder werden lokal im Browser gespeichert.</div>
+          <div class="preview-grid" id="previewGrid"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>Outfit-Vorschläge</h2>
+              <p class="muted">Basierend auf Wetter, Anlass, Stil und deinen vorhandenen Teilen.</p>
+            </div>
+          </div>
+          <div class="suggestions" id="suggestions"></div>
+        </section>
+
+        <section class="panel tryon">
+          <div style="width:100%">
+            <div class="section-head">
+              <div>
+                <h2>Virtuelle Vorschau</h2>
+                <p class="muted">MVP-Vorschau mit deinem Ganzkörperfoto und den echten Kleidungsbildern.</p>
+              </div>
+            </div>
+            <div class="tryon-stage" id="tryonStage"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Dein Kleiderschrank</h2>
+          <p class="muted">Alle hochgeladenen echten Teile, lokal gespeichert.</p>
+        </div>
+      </div>
+      <div class="wardrobe" id="wardrobe"></div>
+    </section>
+  </div>
+
+  <script>
+    const categories = ['oberteil','unterteil','schuhe','jacke','kleid','accessoire'];
+    const warmthLevels = ['leicht','mittel','warm'];
+    const seasons = ['frühling','sommer','herbst','winter','ganzjährig'];
+    const occasions = ['alltag','büro','date','party','sportlich','elegant','urlaub'];
+    const styles = ['casual','streetwear','business','minimalistisch','modern','sportlich','elegant'];
+    const weatherMap = {0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bewölkt',45:'Neblig',48:'Raureifnebel',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',61:'Leichter Regen',63:'Regen',65:'Starker Regen',71:'Leichter Schnee',73:'Schnee',75:'Starker Schneefall',80:'Regenschauer',81:'Kräftige Regenschauer',82:'Sehr starke Regenschauer',95:'Gewitter'};
+
+    const state = {
+      wardrobe: load('flat-wardrobe', []),
+      profile: load('flat-profile', {name:'', city:'Berlin', preferredStyle:'casual', bodyPhoto:''}),
+      weather: load('flat-weather', null),
+      occasion: load('flat-occasion', 'alltag'),
+      selectedFiles: [],
+      activeSuggestionId: null,
+    };
+
+    function load(key, fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch{return fallback}}
+    function save(key, value){localStorage.setItem(key, JSON.stringify(value))}
+    function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+    function esc(s){return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]))}
+
+    function setOptions(selectId, arr){
+      const el = document.getElementById(selectId);
+      el.innerHTML = arr.map(v=>`<option value="${v}">${v}</option>`).join('');
+    }
+
+    setOptions('profileStyle', styles);
+    setOptions('itemCategory', categories);
+    setOptions('itemSeason', seasons);
+    setOptions('itemWarmth', warmthLevels);
+    setOptions('itemOccasion', occasions);
+    setOptions('itemStyle', styles);
+
+    document.getElementById('profileName').value = state.profile.name || '';
+    document.getElementById('profileCity').value = state.profile.city || 'Berlin';
+    document.getElementById('profileStyle').value = state.profile.preferredStyle || 'casual';
+
+    function readFileAsDataURL(file){
+      return new Promise((resolve,reject)=>{
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderOccasions(){
+      document.getElementById('occasionChips').innerHTML = occasions.map(o=>`<button class="chip ${state.occasion===o?'active':''}" data-occ="${o}">${o}</button>`).join('');
+      document.querySelectorAll('[data-occ]').forEach(btn=>btn.onclick=()=>{state.occasion=btn.dataset.occ;save('flat-occasion',state.occasion);renderAll();});
+    }
+
+    function renderProfilePhoto(){
+      const box = document.getElementById('profilePhotoBox');
+      box.innerHTML = state.profile.bodyPhoto ? `<div class="profile-photo"><img src="${state.profile.bodyPhoto}" alt="Ganzkörperfoto" /></div>` : '<div class="empty" style="margin-top:16px">Noch kein Ganzkörperfoto hochgeladen.</div>';
+    }
+
+    function renderWeather(){
+      const status = document.getElementById('weatherStatus');
+      const grid = document.getElementById('weatherGrid');
+      if(!state.weather){ status.innerHTML = '<span class="muted">Noch kein Wetter geladen</span>'; grid.innerHTML=''; return; }
+      status.innerHTML = `<span class="ok">Wetter geladen für ${esc(state.weather.city)}</span>`;
+      grid.innerHTML = `
+        <div class="card"><strong>${esc(state.weather.temperature)}°C</strong><span class="muted">Temperatur</span></div>
+        <div class="card"><strong>${esc(state.weather.weatherLabel)}</strong><span class="muted">Lage</span></div>
+        <div class="card"><strong>${esc(state.weather.windSpeed)} km/h</strong><span class="muted">Wind</span></div>`;
+    }
+
+    function renderPreviews(){
+      const grid = document.getElementById('previewGrid');
+      if(!state.selectedFiles.length){grid.innerHTML=''; return;}
+      grid.innerHTML = state.selectedFiles.map(file=>`<div class="mini-card"><img src="${file.data}" alt="Vorschau" /><div class="body">${esc(file.name)}</div></div>`).join('');
+    }
+
+    function tempWanted(weather){
+      if(!weather) return ['mittel'];
+      if(weather.temperature < 8) return ['warm','mittel'];
+      if(weather.temperature < 18) return ['mittel','warm'];
+      return ['leicht','mittel'];
+    }
+
+    function scoreItem(item, weather, style, occasion){
+      let score = 0;
+      if(item.style === style) score += 4;
+      if(item.occasion === occasion) score += 3;
+      if(item.favorite) score += 1.5;
+      const wanted = tempWanted(weather);
+      if(wanted.includes(item.warmth)) score += 2.5;
+      if(weather){
+        const temp = weather.temperature;
+        if(temp < 10 && item.category === 'jacke') score += 3;
+        if(temp >= 22 && item.category === 'jacke') score -= 3;
+        if(temp >= 22 && item.warmth === 'leicht') score += 2;
+        if(temp < 8 && item.warmth === 'warm') score += 2;
+        if((weather.weatherCode >= 61 && weather.weatherCode <= 82) && item.category === 'schuhe') score += 1;
+      }
+      return score;
+    }
+
+    function bestByCategory(category, weather, style, occasion){
+      return state.wardrobe
+        .filter(i=>i.category===category)
+        .sort((a,b)=>scoreItem(b,weather,style,occasion)-scoreItem(a,weather,style,occasion))[0] || null;
+    }
+
+    function buildSuggestions(){
+      const baseStyles = [...new Set([state.profile.preferredStyle || 'casual','casual','modern'])];
+      const arr = [];
+      baseStyles.forEach(style=>{
+        const dress = bestByCategory('kleid', state.weather, style, state.occasion);
+        const top = bestByCategory('oberteil', state.weather, style, state.occasion);
+        const bottom = bestByCategory('unterteil', state.weather, style, state.occasion);
+        const shoes = bestByCategory('schuhe', state.weather, style, state.occasion);
+        const jacket = bestByCategory('jacke', state.weather, style, state.occasion);
+        const accessory = bestByCategory('accessoire', state.weather, style, state.occasion);
+        const items = dress ? [dress, shoes, jacket, accessory].filter(Boolean) : [top, bottom, shoes, jacket, accessory].filter(Boolean);
+        if(items.length < 2) return;
+        let tempText = 'Wetterdaten fehlen – Auswahl basiert auf Stil und Anlass.';
+        if(state.weather){
+          if(state.weather.temperature < 10) tempText = 'Es ist kühl – warme Layer wurden bevorzugt.';
+          else if(state.weather.temperature < 20) tempText = 'Mildes Wetter – ausgewogene Kombination.';
+          else tempText = 'Warmes Wetter – leichte Teile stehen im Fokus.';
+        }
+        arr.push({
+          id: `${style}-${state.occasion}-${items.map(i=>i.id).join('-')}`,
+          title: `${style[0].toUpperCase()+style.slice(1)} für ${state.occasion}`,
+          reason: `Die Teile harmonieren in Stil, Anlass und Temperaturbereich. ${tempText}`,
+          weatherNote: state.weather ? `${state.weather.city}: ${state.weather.temperature}°C, ${state.weather.weatherLabel}` : 'Kein Wetter geladen',
+          items,
+        });
+      });
+      const unique = Array.from(new Map(arr.map(s=>[s.id,s])).values()).slice(0,3);
+      if(unique.length && !unique.find(s=>s.id===state.activeSuggestionId)) state.activeSuggestionId = unique[0].id;
+      return unique;
+    }
+
+    function renderSuggestions(){
+      const suggestions = buildSuggestions();
+      const box = document.getElementById('suggestions');
+      if(!suggestions.length){
+        box.innerHTML = '<div class="empty">Lade zuerst genügend Kleidungsstücke hoch. Für gute Vorschläge sind mindestens Oberteil, Unterteil und Schuhe sinnvoll.</div>';
+        renderTryOn(null); return;
+      }
+      box.innerHTML = suggestions.map(s=>`<div class="suggestion-card ${state.activeSuggestionId===s.id?'active':''}" data-sug="${s.id}"><div><h3>${esc(s.title)}</h3><p class="muted">${esc(s.weatherNote)}</p></div><p>${esc(s.reason)}</p><div class="tags">${s.items.map(i=>`<span>${esc(i.name || i.category)}</span>`).join('')}</div></div>`).join('');
+      document.querySelectorAll('[data-sug]').forEach(el=>el.onclick=()=>{state.activeSuggestionId=el.dataset.sug; renderSuggestions();});
+      renderTryOn(suggestions.find(s=>s.id===state.activeSuggestionId) || suggestions[0]);
+    }
+
+    function renderTryOn(suggestion){
+      const stage = document.getElementById('tryonStage');
+      if(!state.profile.bodyPhoto){
+        stage.innerHTML = '<div class="empty" style="margin:16px">Bitte erst ein Ganzkörperfoto hochladen, damit die virtuelle Vorschau angezeigt werden kann.</div>'; return;
+      }
+      let html = `<img class="person" src="${state.profile.bodyPhoto}" alt="Person" />`;
+      if(suggestion){
+        const top = suggestion.items.find(i=>i.category==='oberteil');
+        const bottom = suggestion.items.find(i=>i.category==='unterteil');
+        const shoes = suggestion.items.find(i=>i.category==='schuhe');
+        const jacket = suggestion.items.find(i=>i.category==='jacke');
+        const dress = suggestion.items.find(i=>i.category==='kleid');
+        const acc = suggestion.items.find(i=>i.category==='accessoire');
+        if(dress) html += `<div class="overlay dress"><img src="${dress.image}" alt="Kleid" /></div>`;
+        if(top && !dress) html += `<div class="overlay top"><img src="${top.image}" alt="Oberteil" /></div>`;
+        if(bottom && !dress) html += `<div class="overlay bottom"><img src="${bottom.image}" alt="Unterteil" /></div>`;
+        if(shoes) html += `<div class="overlay shoes"><img src="${shoes.image}" alt="Schuhe" /></div>`;
+        if(jacket) html += `<div class="overlay jacket"><img src="${jacket.image}" alt="Jacke" /></div>`;
+        if(acc) html += `<div class="overlay acc"><img src="${acc.image}" alt="Accessoire" /></div>`;
+      }
+      stage.innerHTML = html;
+    }
+
+    function renderWardrobe(){
+      const box = document.getElementById('wardrobe');
+      if(!state.wardrobe.length){
+        box.innerHTML = '<div class="empty">Noch keine Kleidung im Kleiderschrank. Lade deine ersten echten Klamottenbilder hoch.</div>';
+        return;
+      }
+      box.innerHTML = state.wardrobe.map(item=>`
+        <div class="wardrobe-card">
+          <img src="${item.image}" alt="${esc(item.name)}" />
+          <div class="body">
+            <div>
+              <h3>${esc(item.name || item.category)}</h3>
+              <p class="muted">${esc(item.category)} · ${esc(item.color)} · ${esc(item.style)}</p>
+            </div>
+            <div class="tags">
+              <span>${esc(item.season)}</span>
+              <span>${esc(item.warmth)}</span>
+              <span>${esc(item.occasion)}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-secondary" data-fav="${item.id}">${item.favorite ? '★ Favorit' : '☆ Favorit'}</button>
+              <button class="icon-btn" data-del="${item.id}">✕</button>
+            </div>
+          </div>
+        </div>`).join('');
+      document.querySelectorAll('[data-del]').forEach(btn=>btn.onclick=()=>{state.wardrobe=state.wardrobe.filter(i=>i.id!==btn.dataset.del);persist();renderAll();});
+      document.querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=()=>{state.wardrobe=state.wardrobe.map(i=>i.id===btn.dataset.fav?{...i,favorite:!i.favorite}:i);persist();renderAll();});
+    }
+
+    function renderStats(){
+      document.getElementById('totalItems').textContent = `${state.wardrobe.length} Teile`;
+      document.getElementById('favoriteItems').textContent = `${state.wardrobe.filter(i=>i.favorite).length} Favoriten`;
+    }
+
+    function persist(){
+      save('flat-wardrobe', state.wardrobe);
+      save('flat-profile', state.profile);
+      save('flat-weather', state.weather);
+      save('flat-occasion', state.occasion);
+    }
+
+    async function loadWeather(){
+      const city = state.profile.city || 'Berlin';
+      const status = document.getElementById('weatherStatus');
+      status.innerHTML = '<span class="muted">Wetter wird geladen...</span>';
+      try{
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de&format=json`);
+        const geoJson = await geoRes.json();
+        const loc = geoJson && geoJson.results && geoJson.results[0];
+        if(!loc) throw new Error('Stadt nicht gefunden');
+        const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`);
+        const weatherJson = await weatherRes.json();
+        const current = weatherJson.current || {};
+        state.weather = {
+          city: loc.name,
+          temperature: Number(current.temperature_2m || 0),
+          windSpeed: Number(current.wind_speed_10m || 0),
+          weatherCode: Number(current.weather_code || 0),
+          weatherLabel: weatherMap[Number(current.weather_code || 0)] || 'Unbekannt'
+        };
+        persist();
+      }catch(err){
+        status.innerHTML = `<span class="error">${esc(err.message || 'Wetter konnte nicht geladen werden')}</span>`;
+        return;
+      }
+      renderAll();
+    }
+
+    function renderAll(){
+      renderStats();
+      renderOccasions();
+      renderProfilePhoto();
+      renderWeather();
+      renderPreviews();
+      renderSuggestions();
+      renderWardrobe();
+    }
+
+    document.getElementById('saveProfileBtn').onclick = async ()=>{
+      state.profile.name = document.getElementById('profileName').value.trim();
+      state.profile.city = document.getElementById('profileCity').value.trim() || 'Berlin';
+      state.profile.preferredStyle = document.getElementById('profileStyle').value;
+      const file = document.getElementById('bodyPhotoInput').files[0];
+      if(file){ state.profile.bodyPhoto = await readFileAsDataURL(file); }
+      persist();
+      renderAll();
+    };
+
+    document.getElementById('refreshWeatherBtn').onclick = loadWeather;
+
+    document.getElementById('clothingFiles').addEventListener('change', async (e)=>{
+      const files = Array.from(e.target.files || []);
+      state.selectedFiles = [];
+      for(const file of files){
+        const data = await readFileAsDataURL(file);
+        state.selectedFiles.push({name:file.name, data});
+      }
+      renderPreviews();
+    });
+
+    document.getElementById('addItemsBtn').onclick = ()=>{
+      if(!state.selectedFiles.length){
+        document.getElementById('uploadHint').innerHTML = '<span class="error">Bitte zuerst mindestens ein Kleidungsbild auswählen.</span>';
+        return;
+      }
+      const category = document.getElementById('itemCategory').value;
+      const color = document.getElementById('itemColor').value.trim() || 'unbekannt';
+      const season = document.getElementById('itemSeason').value;
+      const warmth = document.getElementById('itemWarmth').value;
+      const occasion = document.getElementById('itemOccasion').value;
+      const style = document.getElementById('itemStyle').value;
+      const name = document.getElementById('itemName').value.trim();
+      const items = state.selectedFiles.map((file, idx)=>(
+        {id:uid(), name:name || file.name || `${category} ${idx+1}`, image:file.data, category, color, season, warmth, occasion, style, favorite:false, createdAt:new Date().toISOString()}
+      ));
+      state.wardrobe = [...items, ...state.wardrobe];
+      state.selectedFiles = [];
+      document.getElementById('clothingFiles').value = '';
+      document.getElementById('itemName').value = '';
+      document.getElementById('uploadHint').innerHTML = `<span class="ok">${items.length} Teil(e) wurden hinzugefügt.</span>`;
+      persist();
+      renderAll();
+    };
+
+    renderAll();
+    if(!state.weather) loadWeather();
+  </script>
+</body>
+</html>
